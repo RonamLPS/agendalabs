@@ -1,0 +1,67 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Usuários";
+    var currentId = User.GetUserId();
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">Usuários</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Novo usuário</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-8 col-md-6">
+        <input type="search" name="search" value="@ViewData["Search"]" class="form-control" placeholder="Buscar por nome, e-mail ou matrícula" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary" type="submit">Buscar</button>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 table-stack">
+            <thead class="table-light">
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Matrícula</th>
+                    <th>Papel</th>
+                    <th class="text-end">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-4">Nenhum usuário encontrado.</td></tr>
+                }
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td data-label="Nome">@u.Name @if (u.Id == currentId) { <span class="badge text-bg-light border">você</span> }</td>
+                        <td data-label="E-mail">@u.Email</td>
+                        <td data-label="Matrícula">@u.Registration</td>
+                        <td data-label="Papel">
+                            <span class="badge @(u.Role == UserRole.Administrador ? "text-bg-primary" : "text-bg-info")">@u.Role</span>
+                        </td>
+                        <td data-label="Ações" class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                            @if (u.Id != currentId)
+                            {
+                                <a asp-action="Delete" asp-route-id="@u.Id" class="btn btn-sm btn-outline-danger">Remover</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4 border-0 bg-transparent">
+    <div class="small text-muted">
+        <strong>Permissões por papel:</strong>
+        <strong>Administrador</strong> gerencia usuários e laboratórios, agenda e cancela qualquer agendamento.
+        <strong>Professor</strong> consulta laboratórios, agenda e cancela apenas os próprios agendamentos.
+    </div>
+</div>

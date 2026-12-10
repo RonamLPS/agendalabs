@@ -1,0 +1,51 @@
+@model List<Laboratory>
+@{
+    ViewData["Title"] = "Laboratórios";
+    var isAdmin = User.IsAdmin();
+    var counts = ViewData["UpcomingCounts"] as Dictionary<int, int> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">Laboratórios</h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Novo laboratório</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nenhum laboratório cadastrado.</div>
+}
+
+<div class="row g-3">
+    @foreach (var lab in Model)
+    {
+        counts.TryGetValue(lab.Id, out var upcoming);
+        <div class="col-md-6 col-xl-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h2 class="h5 mb-0">Lab @lab.Number</h2>
+                        <span class="badge text-bg-light border">@lab.Capacity lugares</span>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(lab.Name))
+                    {
+                        <div class="text-muted mb-2">@lab.Name</div>
+                    }
+                    <div class="small pre-line">@(string.IsNullOrWhiteSpace(lab.Equipment) ? "Sem equipamentos informados." : lab.Equipment)</div>
+                    <div class="small text-muted mt-2">@upcoming agendamento(s) futuro(s)</div>
+                </div>
+                <div class="card-footer bg-white d-flex flex-wrap gap-2">
+                    <a asp-controller="Bookings" asp-action="Create" asp-route-labId="@lab.Id" class="btn btn-sm btn-primary">Agendar</a>
+                    <a asp-action="Details" asp-route-id="@lab.Id" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                    @if (isAdmin)
+                    {
+                        <a asp-action="Edit" asp-route-id="@lab.Id" class="btn btn-sm btn-outline-primary ms-auto">Editar</a>
+                        <a asp-action="Delete" asp-route-id="@lab.Id" class="btn btn-sm btn-outline-danger">Excluir</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

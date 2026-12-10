@@ -1,0 +1,19 @@
+@model List<Booking>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-success mb-0">Nenhuma reserva neste dia. Laboratório livre o dia todo!</div>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var b in Model)
+        {
+            <li class="list-group-item">
+                <span class="fw-semibold">@b.Start.ToString("HH:mm") - @b.End.ToString("HH:mm")</span>
+                <span class="badge text-bg-danger ms-1">Ocupado</span>
+                <div class="small text-muted">@b.User!.Name · @b.Reason</div>
+            </li>
+        }
+    </ul>
+}

@@ -1,0 +1,16 @@
+@{
+    var code = ViewData["Code"] as int? ?? 0;
+    var message = code switch
+    {
+        404 => "A página ou registro que você procura não foi encontrado.",
+        403 => "Você não tem permissão para acessar este recurso.",
+        _ => "Ocorreu um problema ao processar sua solicitação."
+    };
+    ViewData["Title"] = $"Erro {code}";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4 fw-bold text-primary">@code</h1>
+    <p class="lead">@message</p>
+    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+</div>

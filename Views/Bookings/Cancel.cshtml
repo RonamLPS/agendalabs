@@ -1,0 +1,42 @@
+@model CancelBookingViewModel
+@{
+    ViewData["Title"] = "Cancelar agendamento";
+    var b = (Booking)ViewData["Booking"]!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-7">
+        <h1 class="h3 mb-3">Cancelar agendamento</h1>
+
+        <div class="card shadow-sm border-danger">
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Laboratório</dt><dd class="col-sm-8">@b.Laboratory!.DisplayName</dd>
+                    <dt class="col-sm-4">Data</dt><dd class="col-sm-8">@b.Start.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-sm-4">Horário</dt><dd class="col-sm-8">@b.Start.ToString("HH:mm") às @b.End.ToString("HH:mm")</dd>
+                    <dt class="col-sm-4">Responsável</dt><dd class="col-sm-8">@b.User!.Name</dd>
+                    <dt class="col-sm-4">Motivo</dt><dd class="col-sm-8">@b.Reason</dd>
+                </dl>
+
+                <form asp-action="Cancel" method="post"
+                      data-confirm="Tem certeza que deseja cancelar este agendamento? O responsável será notificado por e-mail."
+                      data-confirm-title="Cancelar agendamento" data-confirm-button="btn-danger" data-confirm-label="Sim, cancelar">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="mb-3">
+                        <label asp-for="Justification" class="form-label"></label>
+                        <textarea asp-for="Justification" class="form-control" rows="4" placeholder="Explique o motivo do cancelamento"></textarea>
+                        <span asp-validation-for="Justification" class="text-danger small"></span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Cancelar agendamento</button>
+                        <a asp-action="Details" asp-route-id="@b.Id" class="btn btn-outline-secondary">Voltar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

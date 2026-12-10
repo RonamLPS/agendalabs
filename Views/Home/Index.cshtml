@@ -1,0 +1,103 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Início";
+    var now = AppClock.Now;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-0">Olá, @User.Identity!.Name</h1>
+        <span class="text-muted">@now.ToString("dddd, dd 'de' MMMM 'de' yyyy")</span>
+    </div>
+    <a class="btn btn-primary" asp-controller="Bookings" asp-action="Create">+ Novo agendamento</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Meus próximos agendamentos</div>
+                <div class="display-6 text-primary">@Model.MyUpcomingCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Reservas hoje</div>
+                <div class="display-6 text-success">@Model.Today.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Laboratórios</div>
+                <div class="display-6">@Model.LabCount</div>
+            </div>
+        </div>
+    </div>
+    @if (Model.UserCount is not null)
+    {
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Usuários</div>
+                    <div class="display-6">@Model.UserCount</div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Meus próximos agendamentos</strong>
+                <a asp-controller="Bookings" asp-action="Index" asp-route-mine="true" class="small">Ver todos</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @if (!Model.MyUpcoming.Any())
+                {
+                    <li class="list-group-item text-muted">Você não tem agendamentos futuros.</li>
+                }
+                @foreach (var b in Model.MyUpcoming)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <a asp-controller="Bookings" asp-action="Details" asp-route-id="@b.Id" class="fw-semibold text-decoration-none">@b.Laboratory!.DisplayName</a>
+                            <div class="small text-muted">@b.Start.ToString("dd/MM/yyyy") · @b.Start.ToString("HH:mm") - @b.End.ToString("HH:mm") · @b.Reason</div>
+                        </div>
+                        <span class="badge @b.StatusBadgeClass(now)">@b.DisplayStatus(now)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Laboratórios ocupados hoje</strong>
+                <a asp-controller="Bookings" asp-action="Index" asp-route-date="@DateOnly.FromDateTime(now).ToString("yyyy-MM-dd")" asp-route-period="todos" class="small">Ver dia</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @if (!Model.Today.Any())
+                {
+                    <li class="list-group-item text-muted">Nenhuma reserva para hoje.</li>
+                }
+                @foreach (var b in Model.Today)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                        <div>
+                            <span class="fw-semibold">@b.Start.ToString("HH:mm") - @b.End.ToString("HH:mm")</span>
+                            · @b.Laboratory!.DisplayName
+                            <div class="small text-muted">@b.User!.Name · @b.Reason</div>
+                        </div>
+                        <span class="badge @b.StatusBadgeClass(now)">@b.DisplayStatus(now)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

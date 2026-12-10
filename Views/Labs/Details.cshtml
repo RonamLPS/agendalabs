@@ -1,0 +1,57 @@
+@model Laboratory
+@{
+    ViewData["Title"] = $"Lab {Model.Number}";
+    var upcoming = ViewData["Upcoming"] as List<Booking> ?? [];
+    var now = AppClock.Now;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">@Model.DisplayName</h1>
+    <div class="d-flex gap-2">
+        <a asp-controller="Bookings" asp-action="Create" asp-route-labId="@Model.Id" class="btn btn-primary">Agendar este laboratório</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <dl class="mb-0">
+                    <dt>Número</dt><dd>@Model.Number</dd>
+                    <dt>Nome / localização</dt><dd>@(Model.Name ?? "-")</dd>
+                    <dt>Capacidade</dt><dd>@Model.Capacity alunos</dd>
+                    <dt>Equipamentos disponíveis</dt><dd class="pre-line mb-0">@(string.IsNullOrWhiteSpace(Model.Equipment) ? "-" : Model.Equipment)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white"><strong>Próximos agendamentos</strong></div>
+            <div class="table-responsive">
+                <table class="table mb-0 table-stack">
+                    <thead class="table-light">
+                        <tr><th>Data</th><th>Horário</th><th>Responsável</th><th>Motivo</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @if (!upcoming.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">Nenhum agendamento futuro. Laboratório livre!</td></tr>
+                        }
+                        @foreach (var b in upcoming)
+                        {
+                            <tr>
+                                <td data-label="Data">@b.Start.ToString("dd/MM/yyyy")</td>
+                                <td data-label="Horário">@b.Start.ToString("HH:mm") - @b.End.ToString("HH:mm")</td>
+                                <td data-label="Responsável">@b.User!.Name</td>
+                                <td data-label="Motivo">@b.Reason</td>
+                                <td data-label="Status"><span class="badge @b.StatusBadgeClass(now)">@b.DisplayStatus(now)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
