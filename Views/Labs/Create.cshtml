@@ -3,9 +3,9 @@
     ViewData["Title"] = "Novo laboratório";
 }
 
-<h1 class="h3 mb-3">Novo laboratório</h1>
+<div class="page-header"><div><h1>Novo laboratório</h1><p class="subtitle">Cadastre número, capacidade e equipamentos.</p></div></div>
 
-<div class="card shadow-sm">
+<div class="card">
     <div class="card-body">
         <form asp-action="Create" method="post">
             <partial name="_Form" model="Model" />

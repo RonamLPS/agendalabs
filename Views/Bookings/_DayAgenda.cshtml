@@ -2,18 +2,24 @@
 
 @if (!Model.Any())
 {
-    <div class="alert alert-success mb-0">Nenhuma reserva neste dia. Laboratório livre o dia todo!</div>
+    <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-success-subtle text-success-emphasis">
+        <i class="bi bi-check-circle-fill fs-4"></i>
+        <div><strong>Dia livre!</strong><div class="small">Nenhuma reserva neste laboratório para a data escolhida.</div></div>
+    </div>
 }
 else
 {
-    <ul class="list-group">
+    <div class="d-flex flex-column gap-2">
         @foreach (var b in Model)
         {
-            <li class="list-group-item">
-                <span class="fw-semibold">@b.Start.ToString("HH:mm") - @b.End.ToString("HH:mm")</span>
-                <span class="badge text-bg-danger ms-1">Ocupado</span>
-                <div class="small text-muted">@b.User!.Name · @b.Reason</div>
-            </li>
+            <div class="d-flex align-items-center gap-3 p-2 rounded-3 border">
+                <div class="time-chip">@b.Start.ToString("HH:mm")<small>até @b.End.ToString("HH:mm")</small></div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fw-semibold text-truncate">@b.Reason</div>
+                    <div class="small text-muted"><i class="bi bi-person me-1"></i>@b.User!.Name</div>
+                </div>
+                <span class="badge badge-soft bg-danger-subtle text-danger-emphasis border-danger-subtle">Ocupado</span>
+            </div>
         }
-    </ul>
+    </div>
 }

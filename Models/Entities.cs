@@ -108,8 +108,9 @@ public class Booking
         : "Confirmado";
 
     public string StatusBadgeClass(DateTime now) =>
-        Status == BookingStatus.Cancelado ? "text-bg-danger"
-        : End <= now ? "text-bg-secondary"
-        : Start <= now ? "text-bg-warning"
-        : "text-bg-success";
+        "badge-soft " + (
+            Status == BookingStatus.Cancelado ? "bg-danger-subtle text-danger-emphasis border-danger-subtle"
+            : End <= now ? "bg-secondary-subtle text-secondary-emphasis border-secondary-subtle"
+            : Start <= now ? "bg-warning-subtle text-warning-emphasis border-warning-subtle"
+            : "bg-success-subtle text-success-emphasis border-success-subtle");
 }
